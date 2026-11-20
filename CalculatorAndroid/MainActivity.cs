@@ -46,14 +46,6 @@ public class MainActivity : RaylibActivity
 		Calculator.MainLoop();
 	}
 
-	public override void OnBackPressed()
-	{
-		if (!Calculator.HandleBackButton())
-		{
-			MoveTaskToBack(true);
-		}
-	}
-
 	[SupportedOSPlatform("android33.0")]
 	private sealed class BackCallback(MainActivity activity) : Java.Lang.Object, IOnBackInvokedCallback
 	{

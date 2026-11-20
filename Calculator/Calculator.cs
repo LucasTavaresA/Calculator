@@ -748,6 +748,18 @@ public readonly struct Calculator
 					}
 				}
 
+#if ANDROID
+				if (
+					!OperatingSystem.IsAndroidVersionAtLeast(33)
+					&& Raylib.IsKeyPressed(KeyboardKey.Back)
+					&& !HandleBackButton()
+					&& Context is Android.App.Activity activity
+				)
+				{
+					activity.MoveTaskToBack(true);
+				}
+#endif
+
 				// draw
 				{
 					Raylib.BeginDrawing();
