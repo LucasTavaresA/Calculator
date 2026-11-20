@@ -33,17 +33,17 @@ internal readonly partial struct AssemblyResources
 	);
 
 	internal static readonly Assembly Assembly = Assembly.GetExecutingAssembly();
-	internal static readonly Dictionary<string, Texture2D> Resources = [];
+	internal static readonly Dictionary<string, Texture2D> Textures = [];
 
 	internal static Texture2D GetResource(string resource)
 	{
-		if (Resources.TryGetValue(resource, out Texture2D texture))
+		if (Textures.TryGetValue(resource, out Texture2D texture))
 		{
 			return texture;
 		}
 
 		Debug.Halt($"Resource '{resource}' not found");
-		return Resources["not_found.png"];
+		return Textures["not_found.png"];
 	}
 
 	internal static string LoadStringFromAssembly(string resource)

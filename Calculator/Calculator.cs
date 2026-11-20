@@ -669,11 +669,14 @@ public readonly struct Calculator
 					.Conversions.Add(new(GetTranslation("No conversion information available!"), 1));
 			}
 
+			// MainLoop runs again if the activity gets recreated, the textures die with the previous OpenGL context
+			Textures.Clear();
+
 			foreach (string resource in Assembly.GetManifestResourceNames())
 			{
 				if (resource.EndsWith(".png"))
 				{
-					Resources.Add(resource, LoadTextureFromAssembly(resource));
+					Textures.Add(resource, LoadTextureFromAssembly(resource));
 				}
 				else if (resource.EndsWith(".ttf"))
 				{

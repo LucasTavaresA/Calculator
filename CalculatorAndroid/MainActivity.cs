@@ -21,7 +21,22 @@ namespace Calculator;
 		MainLauncher = true,
 		ConfigurationChanges = ConfigChanges.Orientation
 			| ConfigChanges.KeyboardHidden
-			| ConfigChanges.ScreenSize,
+			| ConfigChanges.ScreenSize
+			| ConfigChanges.SmallestScreenSize
+			| ConfigChanges.ScreenLayout
+			| ConfigChanges.UiMode
+			| ConfigChanges.Locale
+			| ConfigChanges.LayoutDirection
+			| ConfigChanges.FontScale
+			| ConfigChanges.FontWeightAdjustment
+			| ConfigChanges.Density
+			| ConfigChanges.Keyboard
+			| ConfigChanges.Navigation
+			| ConfigChanges.Touchscreen
+			| ConfigChanges.Mcc
+			| ConfigChanges.Mnc
+			| ConfigChanges.ColorMode
+			| ConfigChanges.GrammaticalGender,
 		ScreenOrientation = ScreenOrientation.Portrait,
 		ClearTaskOnLaunch = true
 	),
