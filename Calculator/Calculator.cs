@@ -409,6 +409,8 @@ public readonly struct Calculator
 #if ANDROID
 	private record struct GestureZone(int Left, int Right, int Bottom);
 	private static GestureZone Zone;
+	private record struct ScreenInsets(int Top, int Bottom);
+	private static ScreenInsets Insets;
 #endif
 
 #if ANDROID
@@ -546,6 +548,25 @@ public readonly struct Calculator
 
 		return new(left, right, bottom);
 	}
+
+	private static ScreenInsets GetScreenInsets()
+	{
+		if (!OperatingSystem.IsAndroidVersionAtLeast(30))
+			return new(0, 0);
+
+		if (Context is not Android.App.Activity activity)
+			return new(0, 0);
+
+		WindowInsets? insets = activity.Window?.DecorView?.RootWindowInsets;
+
+		if (insets is null)
+			return new(0, 0);
+
+		return new(
+			insets.GetInsets(WindowInsets.Type.DisplayCutout()).Top,
+			insets.GetInsets(WindowInsets.Type.TappableElement()).Bottom
+		);
+	}
 #endif
 
 #if ANDROID
@@ -673,6 +694,10 @@ public readonly struct Calculator
 				{
 					ScreenWidth = Raylib.GetScreenWidth();
 					ScreenHeight = Raylib.GetScreenHeight();
+#if ANDROID
+					Insets = GetScreenInsets();
+					ScreenHeight -= Insets.Top + Insets.Bottom;
+#endif
 					FontSize = (ScreenWidth + ScreenHeight) / 38;
 					BorderThickness = Math.Max(
 						(ScreenWidth > ScreenHeight ? ScreenWidth : ScreenHeight) / 500,
@@ -685,6 +710,8 @@ public readonly struct Calculator
 #if ANDROID
 					TouchCount = Raylib.GetTouchPointCount();
 					Zone = GetSystemGestureZones();
+					Zone.Bottom = Math.Max(0, Zone.Bottom - Insets.Bottom);
+					Raylib.SetMouseOffset(0, -Insets.Top);
 #else
 					MouseScroll = Raylib.GetMouseWheelMove() * 64;
 #endif
@@ -725,6 +752,9 @@ public readonly struct Calculator
 				{
 					Raylib.BeginDrawing();
 					Raylib.ClearBackground(BackgroundColor);
+#if ANDROID
+					Rlgl.Translatef(0, Insets.Top, 0);
+#endif
 
 					Vector2 textSize = Raylib.MeasureTextEx(Fonte, "0", FontSize, FONT_SPACING);
 					int topIconSize = (ScreenHeight + ScreenWidth) / 28;
