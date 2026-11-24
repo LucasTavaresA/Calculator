@@ -1,42 +1,56 @@
 #!/usr/bin/env sh
 set -e
 
-ABI="$1"
-ROOT="$(pwd)"
+ANDROID_ABI="$1"
+ROOT="$(cd "$(dirname "$0")" && pwd)"
 
-case "$ABI" in
-	arm64)
-		ANDROID_ABI="arm64-v8a"
+case "$ANDROID_ABI" in
+	arm64-v8a)
+		ABI="arm64"
 		;;
-	arm)
-		ANDROID_ABI="armeabi-v7a"
+	armeabi-v7a)
+		ABI="arm"
 		;;
 	x86)
-		ANDROID_ABI="x86"
+		ABI="x86"
 		;;
 	x86_64)
-		ANDROID_ABI="x86_64"
+		ABI="x86_64"
 		;;
 	*)
-		echo "unknown ABI: $ABI"
+		echo "unknown ABI: $ANDROID_ABI" >&2
 		exit 1
 		;;
 esac
 
-BUILD_DIR="/tmp/raylib-android-builds/$ABI"
+if [ -z "$ANDROID_NDK" ]; then
+	echo "ANDROID_NDK is not set" >&2
+	exit 1
+fi
+if [ ! -d "$ANDROID_NDK" ]; then
+	echo "android NDK not found at '$ANDROID_NDK'" >&2
+	exit 1
+fi
 
+BUILD_DIR="$ROOT/build/raylib-android/$ANDROID_ABI"
+rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
-cp -r raylib/src "$BUILD_DIR/src"
+
+cp -r "$ROOT/raylib/src" "$BUILD_DIR/src"
 
 cd "$BUILD_DIR/src"
 
+# Remove desktop build output
+make clean
+patch platforms/rcore_android.c < "$ROOT/android.patch"
+
 make TARGET_PLATFORM=PLATFORM_ANDROID \
-	ANDROID_NDK="${ANDROID_NDK:-$ANDROID_HOME/ndk/27.0.11902837}" \
+	ANDROID_NDK="$ANDROID_NDK" \
 	ANDROID_ARCH="$ABI" \
 	ANDROID_API_VERSION=21 \
 	RAYLIB_LIBTYPE=SHARED \
 	CUSTOM_LDFLAGS="-Wl,-z,max-page-size=16384" \
-	-j"$(nproc)"
+	-j"${NPROC:-$(nproc)}"
 
 mkdir -p "$ROOT/CalculatorAndroid/Native/$ANDROID_ABI"
-cp libraylib.6.0.0.so "$ROOT/CalculatorAndroid/Native/$ANDROID_ABI/libraylib.so"
+cp libraylib.[0-9]*.so "$ROOT/CalculatorAndroid/Native/$ANDROID_ABI/libraylib.so"

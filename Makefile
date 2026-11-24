@@ -5,7 +5,8 @@ NPROC ?= $$(nproc)
 
 LINUX_RAYLIB := ./libs/native/linux-x64/libraylib.so
 WINDOWS_RAYLIB := ./libs/native/win-x64/raylib.dll
-ANDROID_RAYLIB := $(foreach abi,arm64-v8a armeabi-v7a x86 x86_64,./CalculatorAndroid/Native/$(abi)/libraylib.so)
+ANDROID_ABIS := arm64-v8a armeabi-v7a x86 x86_64
+ANDROID_RAYLIB := $(foreach abi,$(ANDROID_ABIS),CalculatorAndroid/Native/$(abi)/libraylib.so)
 
 SOURCES := Directory.Build.props CalculatorAndroid/Resources/mipmap-xxxhdpi/appicon.png \
 	$(shell find Calculator CalculatorDesktop raylib-cs/Raylib-cs \( -name bin -o -name obj \) -prune -o -type f -print)
@@ -90,17 +91,12 @@ $(BUILD_DIR)CalculatorDesktop.exe: $(SOURCES) $(WINDOWS_RAYLIB)
 # Android
 raylib-android: $(ANDROID_RAYLIB)
 
+# Always build the ABIs in parallel, without needing -j
 $(ANDROID_RAYLIB) &: android.patch build-raylib.sh
-	rm -rf /tmp/raylib-android-builds
-	mkdir -p /tmp/raylib-android-builds
-	patch -N ./raylib/src/platforms/rcore_android.c <android.patch || true
-	$(MAKE) -C raylib/src clean
-	./build-raylib.sh arm64 > /dev/null & \
-	./build-raylib.sh arm > /dev/null & \
-	./build-raylib.sh x86 > /dev/null & \
-	./build-raylib.sh x86_64 > /dev/null & \
-	wait
-	patch -R ./raylib/src/platforms/rcore_android.c <android.patch
+	$(MAKE) -j$(words $(ANDROID_ABIS)) $(addprefix raylib-android-,$(ANDROID_ABIS))
+
+raylib-android-%:
+	NPROC=$(NPROC) ./build-raylib.sh $* > /dev/null
 
 debug-android: $(ANDROID_RAYLIB)
 	dotnet publish -o $(BUILD_DIR) -c Release CalculatorAndroid /p:DEBUG="1"
