@@ -24,10 +24,12 @@ The flake provides everything needed to build for linux, windows and android
 
 ```sh
 nix develop
-make raylib-linux release-linux run
-make raylib-windows-mingw release-windows
-make raylib-android release-android
+make run
+make release-windows
+make release-android
 ```
+
+Everything is built when missing or outdated, use `make -B <target>` to force a rebuild
 
 The first `nix develop` installs the dotnet android workload, tools and packages are kept in `.nix/`
 

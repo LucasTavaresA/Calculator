@@ -24,6 +24,6 @@ COPY . .
 
 RUN dotnet workload restore
 
-RUN make raylib-linux release-linux
+RUN make release-linux
 
 CMD ["sh"]

@@ -38,4 +38,5 @@ make TARGET_PLATFORM=PLATFORM_ANDROID \
 	CUSTOM_LDFLAGS="-Wl,-z,max-page-size=16384" \
 	-j"$(nproc)"
 
+mkdir -p "$ROOT/CalculatorAndroid/Native/$ANDROID_ABI"
 cp libraylib.6.0.0.so "$ROOT/CalculatorAndroid/Native/$ANDROID_ABI/libraylib.so"
