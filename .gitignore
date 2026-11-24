@@ -4,3 +4,4 @@ build/
 Calculator/APIKEY
 *.so
 *.dll
+.nix/

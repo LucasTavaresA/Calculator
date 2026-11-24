@@ -18,6 +18,19 @@ cd Calculator
 make
 ```
 
+### Build with nix
+
+The flake provides everything needed to build for linux, windows and android
+
+```sh
+nix develop
+make raylib-linux release-linux run
+make raylib-windows-mingw release-windows
+make raylib-android release-android
+```
+
+The first `nix develop` installs the dotnet android workload, tools and packages are kept in `.nix/`
+
 ### Build with docker
 
 This will build calculator, get you the executable and delete everything
