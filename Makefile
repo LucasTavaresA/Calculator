@@ -35,8 +35,8 @@ clean:
 raylib-linux: $(LINUX_RAYLIB)
 
 $(LINUX_RAYLIB):
-	make -C raylib/src clean
-	make -C raylib/src PLATFORM=PLATFORM_DESKTOP RAYLIB_LIBTYPE=SHARED -j$(NPROC)
+	$(MAKE) -C raylib/src clean
+	$(MAKE) -C raylib/src PLATFORM=PLATFORM_DESKTOP RAYLIB_LIBTYPE=SHARED -j$(NPROC)
 	mkdir -p ./libs/native/linux-x64 || true
 	cp ./raylib/src/libraylib.so.6.0.0 $(LINUX_RAYLIB)
 
@@ -51,7 +51,8 @@ $(BUILD_DIR)CalculatorDesktop: $(SOURCES) $(LINUX_RAYLIB)
 
 release-debian: clean
 	$(CONTAINER) build -t calc-debian .
-	$(CONTAINER) run --name calc-debian-container calc-debian
+	$(CONTAINER) rm -f calc-debian-container
+	$(CONTAINER) create --name calc-debian-container calc-debian
 	mkdir -p $(BUILD_DIR) || true
 	$(CONTAINER) cp calc-debian-container:/Calculator/build/CalculatorDesktop $(BUILD_DIR)CalculatorDesktop
 	$(CONTAINER) rm -f calc-debian-container
@@ -68,10 +69,10 @@ release-macos: clean
 raylib-windows-mingw: $(WINDOWS_RAYLIB)
 
 $(WINDOWS_RAYLIB):
-	make -C raylib/src clean
+	$(MAKE) -C raylib/src clean
 	cd raylib/src && \
 	x86_64-w64-mingw32-windres raylib.dll.rc -O coff -o raylib.dll.rc.data
-	make -C raylib/src PLATFORM=PLATFORM_DESKTOP RAYLIB_LIBTYPE=SHARED \
+	$(MAKE) -C raylib/src PLATFORM=PLATFORM_DESKTOP RAYLIB_LIBTYPE=SHARED \
 		OS=Windows_NT CC=x86_64-w64-mingw32-gcc AR=x86_64-w64-mingw32-ar \
 		LDFLAGS="-static -static-libgcc -static-libstdc++" -j$(NPROC)
 	mkdir -p ./libs/native/win-x64 || true
@@ -93,7 +94,7 @@ $(ANDROID_RAYLIB) &: android.patch build-raylib.sh
 	rm -rf /tmp/raylib-android-builds
 	mkdir -p /tmp/raylib-android-builds
 	patch -N ./raylib/src/platforms/rcore_android.c <android.patch || true
-	make -C raylib/src clean
+	$(MAKE) -C raylib/src clean
 	./build-raylib.sh arm64 > /dev/null & \
 	./build-raylib.sh arm > /dev/null & \
 	./build-raylib.sh x86 > /dev/null & \

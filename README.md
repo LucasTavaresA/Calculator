@@ -13,7 +13,7 @@ https://github.com/user-attachments/assets/1c413f65-0729-42fa-8684-5183473134a3
 ## Build
 
 ```sh
-git clone https://github.com/LucasTavaresA/Calculator.git
+git clone --recurse-submodules https://github.com/LucasTavaresA/Calculator.git
 cd Calculator
 make
 ```
