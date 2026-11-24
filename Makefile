@@ -8,6 +8,7 @@ help:
 	@echo "  make release-linux run"
 	@echo ""
 	@echo "  [debug|release]-[linux|macos|windows|android]"
+	@echo "  release-debian       Linux release built in a debian container"
 	@echo "  run"
 	@echo "  run-android          Install and run APK on connected device"
 	@echo "  clean                Remove build files"
@@ -34,13 +35,13 @@ debug-linux:
 release-linux: clean
 	dotnet publish -o $(BUILD_DIR) -f net10.0 -c Release CalculatorDesktop
 
-docker-linux: clean
-	$(CONTAINER) build -t calc .
-	$(CONTAINER) run --name calc-container calc
+release-debian: clean
+	$(CONTAINER) build -t calc-debian .
+	$(CONTAINER) run --name calc-debian-container calc-debian
 	mkdir -p $(BUILD_DIR) || true
-	$(CONTAINER) cp calc-container:/Calculator/build/CalculatorDesktop build/CalculatorDesktop
-	$(CONTAINER) rm -f calc-container
-	$(CONTAINER) rmi -f calc
+	$(CONTAINER) cp calc-debian-container:/Calculator/build/CalculatorDesktop $(BUILD_DIR)CalculatorDesktop
+	$(CONTAINER) rm -f calc-debian-container
+	$(CONTAINER) rmi -f calc-debian
 
 # macos
 debug-macos:

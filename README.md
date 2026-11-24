@@ -31,11 +31,14 @@ make raylib-android release-android
 
 The first `nix develop` installs the dotnet android workload, tools and packages are kept in `.nix/`
 
-### Build with docker
+### Build on debian with docker
 
-This will build calculator, get you the executable and delete everything
+This builds in a debian container, get you the executable and delete everything
 
-Install docker then run `make docker-linux` or `make docker-linux CONTAINER=podman` to use podman
+```sh
+make release-debian
+make release-debian CONTAINER=podman # to use podman
+```
 
 ## Credits
 

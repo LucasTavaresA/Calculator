@@ -1,15 +1,22 @@
-FROM debian:latest
+FROM debian:bookworm-slim
 
+ARG DOTNET_VERSION=10.0.403
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
 # raylib dependencies
-RUN apt-get update && apt-get install -y git build-essential libx11-dev \
-	libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev \
+	build-essential libx11-dev libxcursor-dev libxrandr-dev \
+	libxinerama-dev libxi-dev libgl-dev \
 # dotnet dependencies
-	wget libicu-dev
+	wget ca-certificates libicu-dev \
+# this makes the image smaller
+	&& rm -rf /var/lib/apt/lists/*
 
 WORKDIR /Calculator
 
-RUN wget https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.300/dotnet-sdk-10.0.300-linux-x64.tar.gz
-RUN mkdir -p $HOME/dotnet && tar zxf dotnet-sdk-10.0.300-linux-x64.tar.gz -C $HOME/dotnet
+RUN wget -q https://builds.dotnet.microsoft.com/dotnet/Sdk/$DOTNET_VERSION/dotnet-sdk-$DOTNET_VERSION-linux-x64.tar.gz \
+	&& mkdir -p /root/dotnet \
+	&& tar zxf dotnet-sdk-$DOTNET_VERSION-linux-x64.tar.gz -C /root/dotnet \
+	&& rm dotnet-sdk-$DOTNET_VERSION-linux-x64.tar.gz
 ENV DOTNET_ROOT=/root/dotnet
 ENV PATH=$PATH:/root/dotnet/
 
@@ -17,6 +24,6 @@ COPY . .
 
 RUN dotnet workload restore
 
-RUN make release-linux
+RUN make raylib-linux release-linux
 
 CMD ["sh"]

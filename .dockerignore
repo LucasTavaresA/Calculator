@@ -1,0 +1,6 @@
+.git
+.nix/
+build/
+**/bin/
+**/obj/
+libs/native/
