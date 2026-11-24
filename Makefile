@@ -1,6 +1,11 @@
 .DEFAULT_GOAL := help
 CONTAINER ?= docker
 BUILD_DIR ?= ./build/
+LINUX_OUT := $(BUILD_DIR)linux/
+WINDOWS_OUT := $(BUILD_DIR)windows/
+MACOS_OUT := $(BUILD_DIR)macos/
+ANDROID_OUT := $(BUILD_DIR)android/
+DEBIAN_OUT := $(BUILD_DIR)debian/
 NPROC ?= $$(nproc)
 
 LINUX_RAYLIB := ./libs/native/linux-x64/libraylib.so
@@ -23,14 +28,17 @@ help:
 	@echo "  run-android                           Install and run APK on connected device"
 	@echo "  clean                                 Remove build files"
 
-run: $(BUILD_DIR)CalculatorDesktop
-	$(BUILD_DIR)CalculatorDesktop
+run: $(LINUX_OUT)CalculatorDesktop
+	$(LINUX_OUT)CalculatorDesktop
 
-run-wine: $(BUILD_DIR)CalculatorDesktop.exe
-	wine $(BUILD_DIR)CalculatorDesktop.exe
+run-wine: $(WINDOWS_OUT)CalculatorDesktop.exe
+	wine $(WINDOWS_OUT)CalculatorDesktop.exe
+
+CLEAN_OBJ := rm -rf Calculator/bin Calculator/obj CalculatorDesktop/bin CalculatorDesktop/obj \
+	CalculatorAndroid/bin CalculatorAndroid/obj raylib-cs/Raylib-cs/bin raylib-cs/Raylib-cs/obj
 
 clean:
-	rm -rf ./**/bin/ ./**/obj/ $(BUILD_DIR)
+	$(CLEAN_OBJ) $(BUILD_DIR)
 
 # Linux
 raylib-linux: $(LINUX_RAYLIB)
@@ -42,29 +50,31 @@ $(LINUX_RAYLIB):
 	cp ./raylib/src/libraylib.so.6.0.0 $(LINUX_RAYLIB)
 
 debug-linux: $(LINUX_RAYLIB)
-	dotnet build -o $(BUILD_DIR) -f net10.0 CalculatorDesktop /p:DEBUG="1"
+	dotnet build -o $(LINUX_OUT) -f net10.0 CalculatorDesktop /p:DEBUG="1"
 
-release-linux: $(BUILD_DIR)CalculatorDesktop
+release-linux: $(LINUX_OUT)CalculatorDesktop
 
-$(BUILD_DIR)CalculatorDesktop: $(SOURCES) $(LINUX_RAYLIB)
-	$(MAKE) clean
-	dotnet publish -o $(BUILD_DIR) -f net10.0 -c Release CalculatorDesktop
+$(LINUX_OUT)CalculatorDesktop: $(SOURCES) $(LINUX_RAYLIB)
+	$(CLEAN_OBJ) $(LINUX_OUT)
+	dotnet publish -o $(LINUX_OUT) -f net10.0 -c Release CalculatorDesktop
 
-release-debian: clean
+release-debian:
+	rm -rf $(DEBIAN_OUT)
 	$(CONTAINER) build -t calc-debian .
 	$(CONTAINER) rm -f calc-debian-container
 	$(CONTAINER) create --name calc-debian-container calc-debian
-	mkdir -p $(BUILD_DIR) || true
-	$(CONTAINER) cp calc-debian-container:/Calculator/build/CalculatorDesktop $(BUILD_DIR)CalculatorDesktop
+	mkdir -p $(DEBIAN_OUT) || true
+	$(CONTAINER) cp calc-debian-container:/Calculator/build/linux/CalculatorDesktop $(DEBIAN_OUT)CalculatorDesktop
 	$(CONTAINER) rm -f calc-debian-container
 	$(CONTAINER) rmi -f calc-debian
 
 # macos
 debug-macos:
-	dotnet build -o $(BUILD_DIR) -f net10.0-macos -r osx-x64 CalculatorDesktop /p:DEBUG="1"
+	dotnet build -o $(MACOS_OUT) -f net10.0-macos -r osx-x64 CalculatorDesktop /p:DEBUG="1"
 
-release-macos: clean
-	dotnet publish -o $(BUILD_DIR) -f net10.0-macos -r osx-x64 -c Release CalculatorDesktop
+release-macos:
+	$(CLEAN_OBJ) $(MACOS_OUT)
+	dotnet publish -o $(MACOS_OUT) -f net10.0-macos -r osx-x64 -c Release CalculatorDesktop
 
 # Windows
 raylib-windows-mingw: $(WINDOWS_RAYLIB)
@@ -80,13 +90,13 @@ $(WINDOWS_RAYLIB):
 	cp ./raylib/src/raylib.dll $(WINDOWS_RAYLIB)
 
 debug-windows: $(WINDOWS_RAYLIB)
-	dotnet build -o $(BUILD_DIR) -f net10.0-windows -r win-x64 CalculatorDesktop /p:DEBUG="1" -p:UseMonoRuntime=false
+	dotnet build -o $(WINDOWS_OUT) -f net10.0-windows -r win-x64 CalculatorDesktop /p:DEBUG="1" -p:UseMonoRuntime=false
 
-release-windows: $(BUILD_DIR)CalculatorDesktop.exe
+release-windows: $(WINDOWS_OUT)CalculatorDesktop.exe
 
-$(BUILD_DIR)CalculatorDesktop.exe: $(SOURCES) $(WINDOWS_RAYLIB)
-	$(MAKE) clean
-	dotnet publish -o $(BUILD_DIR) -f net10.0-windows -r win-x64 -c Release CalculatorDesktop -p:UseMonoRuntime=false
+$(WINDOWS_OUT)CalculatorDesktop.exe: $(SOURCES) $(WINDOWS_RAYLIB)
+	$(CLEAN_OBJ) $(WINDOWS_OUT)
+	dotnet publish -o $(WINDOWS_OUT) -f net10.0-windows -r win-x64 -c Release CalculatorDesktop -p:UseMonoRuntime=false
 
 # Android
 raylib-android: $(ANDROID_RAYLIB)
@@ -99,16 +109,16 @@ raylib-android-%:
 	NPROC=$(NPROC) ./build-raylib.sh $* > /dev/null
 
 debug-android: $(ANDROID_RAYLIB)
-	dotnet publish -o $(BUILD_DIR) -c Release CalculatorAndroid /p:DEBUG="1"
+	dotnet publish -o $(ANDROID_OUT) -c Release CalculatorAndroid /p:DEBUG="1"
 
-release-android: $(BUILD_DIR)com.lucasta.calculator-Signed.apk
+release-android: $(ANDROID_OUT)com.lucasta.calculator-Signed.apk
 
 # touch the apk to give it a timestamp
-$(BUILD_DIR)com.lucasta.calculator-Signed.apk: $(SOURCES) $(ANDROID_SOURCES) $(ANDROID_RAYLIB)
-	$(MAKE) clean
-	dotnet publish -o $(BUILD_DIR) -c Release CalculatorAndroid
-	touch $(BUILD_DIR)com.lucasta.calculator-Signed.apk
+$(ANDROID_OUT)com.lucasta.calculator-Signed.apk: $(SOURCES) $(ANDROID_SOURCES) $(ANDROID_RAYLIB)
+	$(CLEAN_OBJ) $(ANDROID_OUT)
+	dotnet publish -o $(ANDROID_OUT) -c Release CalculatorAndroid
+	touch $(ANDROID_OUT)com.lucasta.calculator-Signed.apk
 
-run-android: $(BUILD_DIR)com.lucasta.calculator-Signed.apk
-	adb install -r $(BUILD_DIR)com.lucasta.calculator-Signed.apk
+run-android: $(ANDROID_OUT)com.lucasta.calculator-Signed.apk
+	adb install -r $(ANDROID_OUT)com.lucasta.calculator-Signed.apk
 	adb shell am start -n com.lucasta.calculator/com.lucasta.calculator.MainActivity
