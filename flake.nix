@@ -1,5 +1,5 @@
 {
-	description = "Calculator build environment for linux, windows and android";
+	description = "Calculator build environment for linux, macos, windows and android";
 
 	inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
@@ -41,6 +41,7 @@
 					android.androidsdk
 
 					p.gnumake
+					p.curl
 					p.gcc
 					p.binutils
 					p.pkg-config

@@ -11,8 +11,13 @@
 		<InvariantGlobalization>true</InvariantGlobalization>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+	<PropertyGroup Condition="'$(TargetFramework)' == 'net10.0' And '$(MACOS)' == ''">
 		<DefineConstants>$(DefineConstants);LINUX</DefineConstants>
+	</PropertyGroup>
+
+	<!-- net10.0-macos needs xcode, raylib does not, the rid does not flow to references -->
+	<PropertyGroup Condition="'$(TargetFramework)' == 'net10.0' And '$(MACOS)' != ''">
+		<DefineConstants>$(DefineConstants);MACOS</DefineConstants>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
@@ -21,10 +26,6 @@
 
 	<PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
 		<DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
-	</PropertyGroup>
-
-	<PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-macos'">
-		<DefineConstants>$(DefineConstants);MACOS</DefineConstants>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(DEBUG)' != ''">

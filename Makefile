@@ -3,13 +3,14 @@ CONTAINER ?= docker
 BUILD_DIR ?= ./build/
 LINUX_OUT := $(BUILD_DIR)linux/
 WINDOWS_OUT := $(BUILD_DIR)windows/
-MACOS_OUT := $(BUILD_DIR)macos/
 ANDROID_OUT := $(BUILD_DIR)android/
 DEBIAN_OUT := $(BUILD_DIR)debian/
 NPROC ?= $$(nproc)
 
 LINUX_RAYLIB := ./libs/native/linux-x64/libraylib.so
 WINDOWS_RAYLIB := ./libs/native/win-x64/raylib.dll
+MACOS_RAYLIB := ./libs/native/osx/libraylib.dylib
+MACOS_ARCHS := x64 arm64
 ANDROID_ABIS := arm64-v8a armeabi-v7a x86 x86_64
 ANDROID_RAYLIB := $(foreach abi,$(ANDROID_ABIS),CalculatorAndroid/Native/$(abi)/libraylib.so)
 
@@ -23,6 +24,7 @@ help:
 	@echo ""
 	@echo "  [debug|release]-[linux|macos|windows|android]"
 	@echo "  raylib-[linux|windows-mingw|android]  Build raylib"
+	@echo "  raylib-macos                          Download the raylib release"
 	@echo "  release-debian                        Linux release built in a debian container"
 	@echo "  run"
 	@echo "  run-android                           Install and run APK on connected device"
@@ -69,12 +71,24 @@ release-debian:
 	$(CONTAINER) rmi -f calc-debian
 
 # macos
-debug-macos:
-	dotnet build -o $(MACOS_OUT) -f net10.0-macos -r osx-x64 CalculatorDesktop /p:DEBUG="1"
+raylib-macos: $(MACOS_RAYLIB)
 
-release-macos:
-	$(CLEAN_OBJ) $(MACOS_OUT)
-	dotnet publish -o $(MACOS_OUT) -f net10.0-macos -r osx-x64 -c Release CalculatorDesktop
+$(MACOS_RAYLIB):
+	mkdir -p ./libs/native/osx || true
+	curl -fsSL https://github.com/raysan5/raylib/releases/download/6.0/raylib-6.0_macos.tar.gz \
+		| tar -xzO raylib-6.0_macos/lib/libraylib.6.0.0.dylib > $(MACOS_RAYLIB).tmp
+	mv $(MACOS_RAYLIB).tmp $(MACOS_RAYLIB)
+
+debug-macos: $(addprefix debug-macos-,$(MACOS_ARCHS))
+
+debug-macos-%: $(MACOS_RAYLIB)
+	dotnet build -o $(BUILD_DIR)macos-$*/ -f net10.0 -r osx-$* CalculatorDesktop /p:MACOS="1" /p:DEBUG="1" -p:UseMonoRuntime=false
+
+release-macos: $(foreach arch,$(MACOS_ARCHS),$(BUILD_DIR)macos-$(arch)/CalculatorDesktop)
+
+$(BUILD_DIR)macos-%/CalculatorDesktop: $(SOURCES) $(MACOS_RAYLIB)
+	$(CLEAN_OBJ) $(BUILD_DIR)macos-$*/
+	dotnet publish -o $(BUILD_DIR)macos-$*/ -f net10.0 -r osx-$* -c Release CalculatorDesktop /p:MACOS="1" -p:UseMonoRuntime=false
 
 # Windows
 raylib-windows-mingw: $(WINDOWS_RAYLIB)
