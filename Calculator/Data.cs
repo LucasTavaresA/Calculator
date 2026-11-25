@@ -16,8 +16,10 @@ internal readonly struct Data
 
 #if WINDOWS
 	internal static readonly string DataFolder = UserFolder + "/AppData/Local/Calculator/";
-#elif LINUX || MACOS
+#elif LINUX
 	internal static readonly string DataFolder = UserFolder + "/.local/share/Calculator/";
+#elif MACOS
+	internal static readonly string DataFolder = UserFolder + "/Library/Application Support/Calculator/";
 #elif ANDROID
 	internal static readonly string DataFolder = Calculator.Context.FilesDir!.AbsolutePath;
 #endif
