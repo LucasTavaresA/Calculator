@@ -31,6 +31,8 @@
 			dotnet = pkgs.dotnetCorePackages.sdk_10_0;
 			jdk = pkgs.temurin-bin-21;
 			mingw = pkgs.pkgsCross.mingwW64.buildPackages;
+			# gcc links its thread library, -static needs the archive
+			mcfgthreads = pkgs.pkgsCross.mingwW64.windows.mcfgthreads;
 
 			fhs = pkgs.buildFHSEnv {
 				name = "calculator";
@@ -95,6 +97,8 @@
 					export ANDROID_HOME="${android.androidsdk}/libexec/android-sdk"
 					export ANDROID_SDK_ROOT="$ANDROID_HOME"
 					export ANDROID_NDK="$ANDROID_HOME/ndk/${ndkVersion}"
+
+					export NIX_LDFLAGS_x86_64_w64_mingw32="-L${mcfgthreads}/lib"
 
 					if [ ! -d "$DOTNET_CLI_HOME/.dotnet/packs/Microsoft.Android.Ref.36" ]; then
 						dotnet workload install android --version ${workloadVersion}
