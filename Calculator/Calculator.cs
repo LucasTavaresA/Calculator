@@ -1309,6 +1309,10 @@ public readonly struct Calculator
 										(
 											Raylib.IsKeyDown(KeyboardKey.LeftControl)
 											|| Raylib.IsKeyDown(KeyboardKey.RightControl)
+#if MACOS
+											|| Raylib.IsKeyDown(KeyboardKey.LeftSuper)
+											|| Raylib.IsKeyDown(KeyboardKey.RightSuper)
+#endif
 										) && Raylib.IsKeyPressed(KeyboardKey.C)
 									)
 									{
@@ -1319,6 +1323,10 @@ public readonly struct Calculator
 										(
 											Raylib.IsKeyDown(KeyboardKey.LeftControl)
 											|| Raylib.IsKeyDown(KeyboardKey.RightControl)
+#if MACOS
+											|| Raylib.IsKeyDown(KeyboardKey.LeftSuper)
+											|| Raylib.IsKeyDown(KeyboardKey.RightSuper)
+#endif
 										) && Raylib.IsKeyPressed(KeyboardKey.V)
 									)
 									{
@@ -2382,6 +2390,10 @@ public readonly struct Calculator
 										(
 											Raylib.IsKeyDown(KeyboardKey.LeftControl)
 											|| Raylib.IsKeyDown(KeyboardKey.RightControl)
+#if MACOS
+											|| Raylib.IsKeyDown(KeyboardKey.LeftSuper)
+											|| Raylib.IsKeyDown(KeyboardKey.RightSuper)
+#endif
 										) && Raylib.IsKeyPressed(KeyboardKey.C)
 									)
 									{
@@ -2392,6 +2404,10 @@ public readonly struct Calculator
 										(
 											Raylib.IsKeyDown(KeyboardKey.LeftControl)
 											|| Raylib.IsKeyDown(KeyboardKey.RightControl)
+#if MACOS
+											|| Raylib.IsKeyDown(KeyboardKey.LeftSuper)
+											|| Raylib.IsKeyDown(KeyboardKey.RightSuper)
+#endif
 										) && Raylib.IsKeyPressed(KeyboardKey.V)
 									)
 									{
