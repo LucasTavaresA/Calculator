@@ -42,6 +42,8 @@
 
 					p.gnumake
 					p.curl
+					p.zip
+					p.rcodesign
 					p.gcc
 					p.binutils
 					p.pkg-config

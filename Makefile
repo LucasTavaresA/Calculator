@@ -11,6 +11,7 @@ LINUX_RAYLIB := ./libs/native/linux-x64/libraylib.so
 WINDOWS_RAYLIB := ./libs/native/win-x64/raylib.dll
 MACOS_RAYLIB := ./libs/native/osx/libraylib.dylib
 MACOS_ARCHS := x64 arm64
+MACOS_VERSION := $(shell sed -n 's/.*APP_VERSION = "\(.*\)";/\1/p' Calculator/Calculator.cs)
 ANDROID_ABIS := arm64-v8a armeabi-v7a x86 x86_64
 ANDROID_RAYLIB := $(foreach abi,$(ANDROID_ABIS),CalculatorAndroid/Native/$(abi)/libraylib.so)
 
@@ -84,11 +85,24 @@ debug-macos: $(addprefix debug-macos-,$(MACOS_ARCHS))
 debug-macos-%: $(MACOS_RAYLIB)
 	dotnet build -o $(BUILD_DIR)macos-$*/ -f net10.0 -r osx-$* CalculatorDesktop /p:MACOS="1" /p:DEBUG="1" -p:UseMonoRuntime=false
 
-release-macos: $(foreach arch,$(MACOS_ARCHS),$(BUILD_DIR)macos-$(arch)/CalculatorDesktop)
+release-macos: $(foreach arch,$(MACOS_ARCHS),$(addprefix $(BUILD_DIR)macos-$(arch)/,CalculatorDesktop Calculator.app))
 
 $(BUILD_DIR)macos-%/CalculatorDesktop: $(SOURCES) $(MACOS_RAYLIB)
 	$(CLEAN_OBJ) $(BUILD_DIR)macos-$*/
 	dotnet publish -o $(BUILD_DIR)macos-$*/ -f net10.0 -r osx-$* -c Release CalculatorDesktop /p:MACOS="1" -p:UseMonoRuntime=false
+
+# Signing the whole bundle seals the Info.plist and the icon
+# Zipped here, a pattern rule can't name the zip after the arch
+$(BUILD_DIR)macos-%/Calculator.app: $(BUILD_DIR)macos-%/CalculatorDesktop CalculatorDesktop/macos/Info.plist CalculatorDesktop/macos/AppIcon.icns Calculator/Calculator.cs
+	rm -rf $@
+	mkdir -p $@/Contents/MacOS $@/Contents/Resources
+	cp $< $@/Contents/MacOS/CalculatorDesktop
+	cp CalculatorDesktop/macos/AppIcon.icns $@/Contents/Resources/AppIcon.icns
+	sed 's/@VERSION@/$(MACOS_VERSION)/g' CalculatorDesktop/macos/Info.plist > $@/Contents/Info.plist
+	rcodesign sign $@
+	touch $@
+	rm -f $(BUILD_DIR)macos-$*/Calculator-macos-$*.zip
+	cd $(BUILD_DIR)macos-$*/ && zip -qr Calculator-macos-$*.zip Calculator.app
 
 # Windows
 raylib-windows-mingw: $(WINDOWS_RAYLIB)
