@@ -38,7 +38,8 @@ namespace Calculator;
 			| ConfigChanges.ColorMode
 			| ConfigChanges.GrammaticalGender,
 		ScreenOrientation = ScreenOrientation.Portrait,
-		ClearTaskOnLaunch = true
+		ClearTaskOnLaunch = true,
+		ResizeableActivity = false
 	),
 	IntentFilter([Intent.ActionMain, Intent.CategoryLauncher]),
 	MetaData(MetaDataLibName, Value = "raylib")
