@@ -20,3 +20,11 @@
  
      // Request to end the native activity
      ANativeActivity_finish(app->activity);
+@@ -794,6 +794,7 @@
+         if (platform.app->destroyRequested != 0)
+         {
+             CORE.Window.shouldClose = true;
++            break;
+         }
+     }
+ }
